@@ -1,0 +1,279 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8 -->
+<jasperReport name="reporte_historial_vehiculo" language="java" pageWidth="612" pageHeight="792" whenNoDataType="NoDataSection" columnWidth="532" leftMargin="40" rightMargin="40" topMargin="32" bottomMargin="32" uuid="22222222-3333-4444-8555-666666666601">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="AutoRentNicaragua_PostgreSQL"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<style name="ZebraRow" mode="Opaque" backcolor="#FFFFFF">
+		<conditionalStyle mode="Opaque" backcolor="#EEF2F6">
+			<conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<style name="EstadoContratoBadge" style="ZebraRow" forecolor="#334155" bold="true">
+		<conditionalStyle forecolor="#15803D" bold="true">
+			<conditionExpression><![CDATA["ACTIVO".equals($F{estado_contrato})]]></conditionExpression>
+		</conditionalStyle>
+		<conditionalStyle forecolor="#1D4ED8" bold="true">
+			<conditionExpression><![CDATA["FINALIZADO".equals($F{estado_contrato})]]></conditionExpression>
+		</conditionalStyle>
+		<conditionalStyle forecolor="#B91C1C" bold="true">
+			<conditionExpression><![CDATA["CANCELADO".equals($F{estado_contrato})]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<parameter name="P_ID_VEHICULO" class="java.lang.Long">
+		<description><![CDATA[Identificador (id_vehiculo) del vehículo a consultar]]></description>
+		<defaultValueExpression><![CDATA[1L]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_IMG_DIR" class="java.lang.String" forPrompting="false">
+		<defaultValueExpression><![CDATA["images/"]]></defaultValueExpression>
+	</parameter>
+	<query language="SQL"><![CDATA[SELECT
+    v.id_vehiculo,
+    v.placa,
+    v.marca,
+    v.modelo,
+    v.marca || ' ' || v.modelo AS nombre_vehiculo,
+    v.anio,
+    v.categoria,
+    v.color,
+    v.estado AS estado_vehiculo,
+    a.id_alquiler,
+    LPAD(a.id_alquiler::TEXT, 3, '0') AS codigo_contrato,
+    c.nombres || ' ' || c.apellidos AS cliente,
+    c.telefono,
+    a.fecha_inicio,
+    a.fecha_fin,
+    (a.fecha_fin - a.fecha_inicio) AS dias,
+    a.tarifa_diaria_acordada AS tarifa_diaria,
+    ((a.fecha_fin - a.fecha_inicio) * a.tarifa_diaria_acordada)::NUMERIC(12,2) AS importe,
+    a.estado AS estado_contrato
+FROM vehiculos v
+LEFT JOIN alquileres a ON a.id_vehiculo = v.id_vehiculo
+LEFT JOIN clientes c   ON c.id_cliente  = a.id_cliente
+WHERE v.id_vehiculo = $P{P_ID_VEHICULO}
+ORDER BY a.fecha_inicio ASC, a.id_alquiler ASC]]></query>
+	<field name="id_vehiculo" class="java.lang.Long"/>
+	<field name="placa" class="java.lang.String"/>
+	<field name="marca" class="java.lang.String"/>
+	<field name="modelo" class="java.lang.String"/>
+	<field name="nombre_vehiculo" class="java.lang.String"/>
+	<field name="anio" class="java.lang.Integer"/>
+	<field name="categoria" class="java.lang.String"/>
+	<field name="color" class="java.lang.String"/>
+	<field name="estado_vehiculo" class="java.lang.String"/>
+	<field name="id_alquiler" class="java.lang.Long"/>
+	<field name="codigo_contrato" class="java.lang.String"/>
+	<field name="cliente" class="java.lang.String"/>
+	<field name="telefono" class="java.lang.String"/>
+	<field name="fecha_inicio" class="java.sql.Date"/>
+	<field name="fecha_fin" class="java.sql.Date"/>
+	<field name="dias" class="java.lang.Integer"/>
+	<field name="tarifa_diaria" class="java.math.BigDecimal"/>
+	<field name="importe" class="java.math.BigDecimal"/>
+	<field name="estado_contrato" class="java.lang.String"/>
+	<variable name="V_TOTAL_CONTRATOS" calculation="Count" class="java.lang.Integer">
+		<expression><![CDATA[$F{id_alquiler}]]></expression>
+	</variable>
+	<variable name="V_TOTAL_DIAS" calculation="Sum" class="java.lang.Integer">
+		<expression><![CDATA[$F{dias}]]></expression>
+	</variable>
+	<variable name="V_TOTAL_IMPORTE" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{importe}]]></expression>
+	</variable>
+	<title height="256" splitType="Stretch">
+		<element kind="image" uuid="22222222-3333-4444-8555-666666666602" x="226" y="0" width="80" height="40" onErrorType="Blank" hImageAlign="Center" vImageAlign="Middle">
+			<expression><![CDATA[$P{P_IMG_DIR} + "autorent_logo.png"]]></expression>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666603" x="0" y="42" width="532" height="22" forecolor="#1E3A5F" fontName="DejaVu Sans" fontSize="15.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[AutoRent Nicaragua]]></text>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666604" x="0" y="63" width="532" height="16" forecolor="#64748B" fontName="DejaVu Sans" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Departamento de Operaciones]]></text>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666605" x="0" y="82" width="532" height="18" forecolor="#0F172A" fontName="DejaVu Sans" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[HISTORIAL DE ALQUILERES POR VEHÍCULO]]></text>
+		</element>
+		<element kind="line" uuid="22222222-3333-4444-8555-666666666606" x="0" y="104" width="532" height="1">
+			<pen lineWidth="1.0" lineColor="#CBD5E1"/>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666607" x="0" y="108" width="280" height="16" forecolor="#334155" fontName="DejaVu Sans" fontSize="8.5" vTextAlign="Middle">
+			<expression><![CDATA["Fecha de emisión: " + new java.text.SimpleDateFormat("dd/MM/yyyy").format(new java.util.Date())]]></expression>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666608" x="380" y="108" width="152" height="16" forecolor="#334155" fontName="DejaVu Sans" fontSize="8.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<text><![CDATA[Moneda: USD]]></text>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666609" x="0" y="129" width="250" height="16" forecolor="#0F172A" fontName="DejaVu Sans" fontSize="10.0" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Información del vehículo]]></text>
+		</element>
+		<element kind="rectangle" uuid="22222222-3333-4444-8555-666666666610" x="0" y="148" width="132" height="76" backcolor="#FFFFFF" radius="6">
+			<pen lineWidth="0.75" lineColor="#CBD5E1"/>
+		</element>
+		<element kind="image" uuid="22222222-3333-4444-8555-666666666611" x="8" y="154" width="116" height="64" onErrorType="Blank" hImageAlign="Center" vImageAlign="Middle">
+			<expression><![CDATA[$P{P_IMG_DIR} + "vehiculo_sedan.png"]]></expression>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666612" x="148" y="148" width="384" height="18" forecolor="#0F172A" fontName="DejaVu Sans" fontSize="12.0" bold="true" blankWhenNull="true" vTextAlign="Middle">
+			<expression><![CDATA[$F{nombre_vehiculo}]]></expression>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666613" x="148" y="168" width="384" height="14" forecolor="#334155" fontName="DejaVu Sans" fontSize="8.5" blankWhenNull="true" vTextAlign="Middle">
+			<expression><![CDATA["Placa: " + $F{placa}]]></expression>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666614" x="148" y="182" width="384" height="14" forecolor="#334155" fontName="DejaVu Sans" fontSize="8.5" blankWhenNull="true" vTextAlign="Middle">
+			<expression><![CDATA["Año: " + $F{anio} + "    |    Color: " + $F{color}]]></expression>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666615" x="148" y="196" width="384" height="14" forecolor="#334155" fontName="DejaVu Sans" fontSize="8.5" blankWhenNull="true" vTextAlign="Middle">
+			<expression><![CDATA["Categoría: " + $F{categoria} + "    |    Estado: " + $F{estado_vehiculo}]]></expression>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666616" x="148" y="210" width="384" height="14" forecolor="#476484" fontName="DejaVu Sans" fontSize="8.5" bold="true" blankWhenNull="true" vTextAlign="Middle">
+			<expression><![CDATA["Identificador: " + $F{id_vehiculo}]]></expression>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666617" x="0" y="236" width="250" height="16" forecolor="#0F172A" fontName="DejaVu Sans" fontSize="10.0" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Historial de contratos]]></text>
+		</element>
+	</title>
+	<columnHeader height="26" splitType="Stretch">
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666618" mode="Opaque" x="0" y="0" width="54" height="26" forecolor="#FFFFFF" backcolor="#476484" fontName="DejaVu Sans" fontSize="8.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Contrato]]></text>
+			<box leftPadding="4" rightPadding="4">
+				<pen lineWidth="0.5" lineColor="#3A5370"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666619" mode="Opaque" x="54" y="0" width="146" height="26" forecolor="#FFFFFF" backcolor="#476484" fontName="DejaVu Sans" fontSize="8.5" bold="true" hTextAlign="Left" vTextAlign="Middle">
+			<text><![CDATA[Cliente]]></text>
+			<box leftPadding="6" rightPadding="4">
+				<pen lineWidth="0.5" lineColor="#3A5370"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666620" mode="Opaque" x="200" y="0" width="104" height="26" forecolor="#FFFFFF" backcolor="#476484" fontName="DejaVu Sans" fontSize="8.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Inicio / Fin]]></text>
+			<box leftPadding="4" rightPadding="4">
+				<pen lineWidth="0.5" lineColor="#3A5370"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666621" mode="Opaque" x="304" y="0" width="74" height="26" forecolor="#FFFFFF" backcolor="#476484" fontName="DejaVu Sans" fontSize="8.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Estado]]></text>
+			<box leftPadding="3" rightPadding="3">
+				<pen lineWidth="0.5" lineColor="#3A5370"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666622" mode="Opaque" x="378" y="0" width="38" height="26" forecolor="#FFFFFF" backcolor="#476484" fontName="DejaVu Sans" fontSize="8.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Días]]></text>
+			<box leftPadding="2" rightPadding="2">
+				<pen lineWidth="0.5" lineColor="#3A5370"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666623" mode="Opaque" x="416" y="0" width="54" height="26" forecolor="#FFFFFF" backcolor="#476484" fontName="DejaVu Sans" fontSize="8.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<text><![CDATA[Tarifa]]></text>
+			<box leftPadding="3" rightPadding="6">
+				<pen lineWidth="0.5" lineColor="#3A5370"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666624" mode="Opaque" x="470" y="0" width="62" height="26" forecolor="#FFFFFF" backcolor="#476484" fontName="DejaVu Sans" fontSize="8.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<text><![CDATA[Importe]]></text>
+			<box leftPadding="3" rightPadding="6">
+				<pen lineWidth="0.5" lineColor="#3A5370"/>
+			</box>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="32" splitType="Stretch">
+			<printWhenExpression><![CDATA[$F{id_alquiler} != null]]></printWhenExpression>
+			<element kind="textField" uuid="22222222-3333-4444-8555-666666666625" x="0" y="0" width="54" height="32" forecolor="#1E293B" fontName="DejaVu Sans" fontSize="8.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="ZebraRow">
+				<expression><![CDATA[$F{codigo_contrato}]]></expression>
+				<box leftPadding="4" rightPadding="4">
+					<pen lineWidth="0.5" lineColor="#DCE2E8"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="22222222-3333-4444-8555-666666666626" x="54" y="0" width="146" height="32" forecolor="#1E293B" fontName="DejaVu Sans" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle" style="ZebraRow">
+				<expression><![CDATA[$F{cliente}]]></expression>
+				<box leftPadding="6" rightPadding="4">
+					<pen lineWidth="0.5" lineColor="#DCE2E8"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="22222222-3333-4444-8555-666666666627" x="200" y="0" width="104" height="32" forecolor="#334155" fontName="DejaVu Sans" fontSize="7.5" hTextAlign="Center" vTextAlign="Middle" style="ZebraRow">
+				<expression><![CDATA[new java.text.SimpleDateFormat("dd/MM/yyyy").format($F{fecha_inicio}) + "\n" + new java.text.SimpleDateFormat("dd/MM/yyyy").format($F{fecha_fin})]]></expression>
+				<box leftPadding="4" rightPadding="4">
+					<pen lineWidth="0.5" lineColor="#DCE2E8"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="22222222-3333-4444-8555-666666666628" x="304" y="0" width="74" height="32" fontName="DejaVu Sans" fontSize="7.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="EstadoContratoBadge">
+				<expression><![CDATA[$F{estado_contrato}]]></expression>
+				<box leftPadding="2" rightPadding="2">
+					<pen lineWidth="0.5" lineColor="#DCE2E8"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="22222222-3333-4444-8555-666666666629" x="378" y="0" width="38" height="32" forecolor="#1E293B" fontName="DejaVu Sans" fontSize="8.0" hTextAlign="Center" vTextAlign="Middle" style="ZebraRow">
+				<expression><![CDATA[$F{dias}]]></expression>
+				<box leftPadding="2" rightPadding="2">
+					<pen lineWidth="0.5" lineColor="#DCE2E8"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="22222222-3333-4444-8555-666666666630" x="416" y="0" width="54" height="32" forecolor="#1E293B" fontName="DejaVu Sans" fontSize="8.0" pattern="$#,##0.00" hTextAlign="Right" vTextAlign="Middle" style="ZebraRow">
+				<expression><![CDATA[$F{tarifa_diaria}]]></expression>
+				<box leftPadding="2" rightPadding="6">
+					<pen lineWidth="0.5" lineColor="#DCE2E8"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="22222222-3333-4444-8555-666666666631" x="470" y="0" width="62" height="32" forecolor="#0F172A" fontName="DejaVu Sans" fontSize="8.0" bold="true" pattern="$#,##0.00" hTextAlign="Right" vTextAlign="Middle" style="ZebraRow">
+				<expression><![CDATA[$F{importe}]]></expression>
+				<box leftPadding="2" rightPadding="6">
+					<pen lineWidth="0.5" lineColor="#DCE2E8"/>
+				</box>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="26" splitType="Stretch">
+		<element kind="line" uuid="22222222-3333-4444-8555-666666666632" x="0" y="2" width="532" height="1">
+			<pen lineWidth="0.75" lineColor="#CBD5E1"/>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666633" x="0" y="7" width="320" height="16" forecolor="#64748B" fontName="DejaVu Sans" fontSize="7.5" vTextAlign="Middle">
+			<text><![CDATA[Sistema de Gestión de Alquileres — AutoRent Nicaragua]]></text>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666634" x="402" y="7" width="90" height="16" forecolor="#64748B" fontName="DejaVu Sans" fontSize="7.5" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666635" x="492" y="7" width="40" height="16" forecolor="#64748B" fontName="DejaVu Sans" fontSize="7.5" evaluationTime="Report" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="82" splitType="Stretch">
+		<element kind="rectangle" uuid="22222222-3333-4444-8555-666666666636" x="0" y="14" width="168" height="58" backcolor="#F8FAFC" radius="6">
+			<pen lineWidth="0.75" lineColor="#CBD5E1"/>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666637" x="0" y="20" width="168" height="16" forecolor="#475569" fontName="DejaVu Sans" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Contratos]]></text>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666638" x="0" y="38" width="168" height="26" forecolor="#0F172A" fontName="DejaVu Sans" fontSize="14.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$V{V_TOTAL_CONTRATOS} != null ? $V{V_TOTAL_CONTRATOS} : 0]]></expression>
+		</element>
+		<element kind="rectangle" uuid="22222222-3333-4444-8555-666666666639" x="182" y="14" width="168" height="58" backcolor="#F8FAFC" radius="6">
+			<pen lineWidth="0.75" lineColor="#CBD5E1"/>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666640" x="182" y="20" width="168" height="16" forecolor="#475569" fontName="DejaVu Sans" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Días alquilados]]></text>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666641" x="182" y="38" width="168" height="26" forecolor="#0F172A" fontName="DejaVu Sans" fontSize="14.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$V{V_TOTAL_DIAS} != null ? $V{V_TOTAL_DIAS} : 0]]></expression>
+		</element>
+		<element kind="rectangle" uuid="22222222-3333-4444-8555-666666666642" x="364" y="14" width="168" height="58" backcolor="#F8FAFC" radius="6">
+			<pen lineWidth="0.75" lineColor="#CBD5E1"/>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666643" x="364" y="20" width="168" height="16" forecolor="#475569" fontName="DejaVu Sans" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Importe acumulado]]></text>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666644" x="364" y="38" width="168" height="26" forecolor="#1E3A5F" fontName="DejaVu Sans" fontSize="14.5" bold="true" pattern="$#,##0.00" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$V{V_TOTAL_IMPORTE} != null ? $V{V_TOTAL_IMPORTE} : java.math.BigDecimal.ZERO]]></expression>
+		</element>
+	</summary>
+	<noData height="180">
+		<element kind="image" uuid="22222222-3333-4444-8555-666666666645" x="226" y="0" width="80" height="40" onErrorType="Blank" hImageAlign="Center" vImageAlign="Middle">
+			<expression><![CDATA[$P{P_IMG_DIR} + "autorent_logo.png"]]></expression>
+		</element>
+		<element kind="staticText" uuid="22222222-3333-4444-8555-666666666646" x="0" y="44" width="532" height="22" forecolor="#1E3A5F" fontName="DejaVu Sans" fontSize="15.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[AutoRent Nicaragua — Historial de Alquileres por Vehículo]]></text>
+		</element>
+		<element kind="rectangle" uuid="22222222-3333-4444-8555-666666666647" x="36" y="84" width="460" height="72" backcolor="#FEF2F2" radius="6">
+			<pen lineWidth="1.0" lineColor="#FCA5A5"/>
+		</element>
+		<element kind="textField" uuid="22222222-3333-4444-8555-666666666648" x="52" y="96" width="428" height="48" forecolor="#991B1B" fontName="DejaVu Sans" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA["No se encontró ningún vehículo registrado con el identificador: " + $P{P_ID_VEHICULO} + "\nVerifique el parámetro P_ID_VEHICULO e intente nuevamente."]]></expression>
+		</element>
+	</noData>
+</jasperReport>

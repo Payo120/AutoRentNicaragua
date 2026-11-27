@@ -1,0 +1,10 @@
+# Compilados temporales Java
+tools/*.class
+
+# Data Adapter local con credenciales (usar AutoRentNicaragua_PostgreSQL.example.jrdax como plantilla)
+reports/AutoRentNicaragua_PostgreSQL.jrdax
+
+# Archivos temporales de Office y sistema
+~$*.docx
+.DS_Store
+Thumbs.db
